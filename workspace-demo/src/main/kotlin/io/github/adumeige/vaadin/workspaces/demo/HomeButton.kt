@@ -22,7 +22,6 @@ import kotlinx.css.top
 import kotlinx.css.zIndex
 
 /** A floating "Home" button pinned to the top-left corner of the page, leading back to [HomeView]. */
-@VaadinDsl
 fun (@VaadinDsl HasComponents).homeButton(): Button = button(icon = VaadinIcon.HOME.create()) {
     addThemeVariants(ButtonVariant.LUMO_ICON)
     element.setAttribute("aria-label", "Home")

@@ -15,10 +15,6 @@
     <name>Vaadin Workspace Karibu</name>
     <description>karibu-dsl builders for workspace-component</description>
 
-    <properties>
-        <kotlin.version>2.2.21</kotlin.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>io.github.adumeige.vaadin-workspaces</groupId>
@@ -57,7 +53,7 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <jvmTarget>17</jvmTarget>
+                    <jvmTarget>${java.version}</jvmTarget>
                 </configuration>
             </plugin>
         </plugins>

@@ -33,7 +33,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
 
       - name: Test signed-bundle mirroring and partial-upload recovery
@@ -42,7 +42,7 @@ jobs:
       - name: Set up Node.js for the demo
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '26'
 
       - name: Build and verify libraries and demo
         run: mvn -B -ntp -Pproduction verify
@@ -157,7 +157,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
           server-id: central
           server-username: CENTRAL_USERNAME
@@ -281,7 +281,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
           server-id: github
           server-username: GITHUB_ACTOR

@@ -14,7 +14,6 @@ import io.github.adumeige.vaadin.workspaces.doodles.RenderMode
 // ── Layer ────────────────────────────────────────────────────────────────
 
 /** Attaches a doodle layer to the workspace being built: `gridWorkspace { doodleLayer { arrow(…) } }`. */
-@VaadinDsl
 fun <K> (@VaadinDsl Workspace<K>).doodleLayer(
     placement: Placement = Placement.ABOVE,
     block: (@VaadinDsl DoodleLayer<K>).() -> Unit = {},
@@ -52,46 +51,36 @@ fun <D : Doodle> D.style(block: DoodleStyleBuilder.() -> Unit): D {
 // Each builder creates the doodle with its type's default style, lets the block restyle it,
 // adds it to the layer and returns it (so its id is at hand for later restyle or remove).
 
-@VaadinDsl
 fun DoodleLayer<*>.ellipse(center: Anchor, rx: Double, ry: Double, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Ellipse =
     Doodle.ellipse(center, rx, ry).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.highlight(from: Anchor, to: Anchor, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.HighlightRect =
     Doodle.highlight(from, to).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.arrow(from: Anchor, to: Anchor, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Arrow =
     Doodle.arrow(from, to).style(block).also { add(it) }
 
 /** An arc (1 bend) or S-curve (2 bends) that follows both anchors. */
-@VaadinDsl
 fun DoodleLayer<*>.arrow(from: Anchor, to: Anchor, bends: Int, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Arrow =
     Doodle.arrow(from, to, bends).style(block).also { add(it) }
 
 /** Independently decorated ends, optionally on an arc or S-curve. */
-@VaadinDsl
 fun DoodleLayer<*>.arrow(
     from: Anchor, to: Anchor, startEnd: ArrowEnd, endEnd: ArrowEnd = ArrowEnd.ARROW,
     bends: Int = 0, block: DoodleStyleBuilder.() -> Unit = {},
 ): Doodle.Arrow = Doodle.arrow(from, to, bends).withEnds(startEnd, endEnd).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.stroke(points: List<Anchor>, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Stroke =
     Doodle.stroke(points).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.marker(points: List<Anchor>, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Marker =
     Doodle.marker(points).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.textHighlight(itemKey: Any, rects: List<Rect>, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.TextHighlight =
     Doodle.textHighlight(itemKey, rects).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.text(at: Anchor, text: String, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Text =
     Doodle.text(at, text).style(block).also { add(it) }
 
-@VaadinDsl
 fun DoodleLayer<*>.note(at: Anchor, width: Double, height: Double, text: String, block: DoodleStyleBuilder.() -> Unit = {}): Doodle.Note =
     Doodle.note(at, width, height, text).style(block).also { add(it) }
