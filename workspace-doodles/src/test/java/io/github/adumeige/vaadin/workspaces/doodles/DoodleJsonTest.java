@@ -1,13 +1,14 @@
 package io.github.adumeige.vaadin.workspaces.doodles;
 
-import elemental.json.Json;
-import elemental.json.JsonArray;
-import elemental.json.JsonObject;
 import io.github.adumeige.vaadin.workspaces.Point;
 import io.github.adumeige.vaadin.workspaces.Rect;
 import io.github.adumeige.vaadin.workspaces.layout.GridCell;
 import io.github.adumeige.vaadin.workspaces.layout.GridLayout;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
 import java.util.Map;
@@ -37,33 +38,33 @@ class DoodleJsonTest {
     @Test
     void itemAnchoredArrowResolvesAndFollowsRelayout() {
         Doodle.Arrow arrow = Doodle.arrow(Anchor.on(new GridCell(0, 0), 1, 0.5), Anchor.on(new GridCell(1, 0), 0, 0.5));
-        JsonObject o = json.toJson(arrow);
-        assertEquals("arrow", o.getString("type"));
-        assertEquals(100, o.getNumber("x1")); assertEquals(25, o.getNumber("y1"));
-        assertEquals(100, o.getNumber("x2"));
+        ObjectNode o = json.toJson(arrow);
+        assertEquals("arrow", o.get("type").stringValue());
+        assertEquals(100, o.get("x1").doubleValue()); assertEquals(25, o.get("y1").doubleValue());
+        assertEquals(100, o.get("x2").doubleValue());
         grid.setMargin(20);
         o = json.toJson(arrow);
-        assertEquals(120, o.getNumber("x2"), "the end follows the cell after relayout");
+        assertEquals(120, o.get("x2").doubleValue(), "the end follows the cell after relayout");
     }
 
     @Test
     void curvedClientArrowsKeepBendsThroughRestylingAndRelayout() {
         for (int bends : new int[]{1, 2}) {
-            JsonObject input = Json.createObject();
+            ObjectNode input = JsonNodeFactory.instance.objectNode();
             input.put("type", "arrow");
-            input.put("from", point(50, 25, 1));
-            input.put("to", point(150, 25, 2));
+            input.set("from", point(50, 25, 1));
+            input.set("to", point(150, 25, 2));
             input.put("bends", bends);
             grid.setMargin(0);
             Doodle.Arrow arrow = (Doodle.Arrow) json.fromClient(input, true).orElseThrow();
             assertEquals(bends, arrow.bends());
             arrow = arrow.withStyle(arrow.style().withRender(RenderMode.SKETCHY));
             grid.setMargin(20);
-            JsonObject output = json.toJson(arrow);
-            assertEquals(bends, output.getNumber("bends"));
-            assertEquals(50, output.getNumber("x1"));
-            assertEquals(170, output.getNumber("x2"));
-            assertEquals("SKETCHY", output.getObject("style").getString("render"));
+            ObjectNode output = json.toJson(arrow);
+            assertEquals(bends, output.get("bends").doubleValue());
+            assertEquals(50, output.get("x1").doubleValue());
+            assertEquals(170, output.get("x2").doubleValue());
+            assertEquals("SKETCHY", output.get("style").get("render").stringValue());
         }
     }
 
@@ -77,10 +78,10 @@ class DoodleJsonTest {
         assertThrows(IllegalArgumentException.class, () -> Doodle.arrow(from, to, -1));
         assertThrows(IllegalArgumentException.class, () -> Doodle.arrow(from, to).withBends(3));
 
-        JsonObject input = Json.createObject();
+        ObjectNode input = JsonNodeFactory.instance.objectNode();
         input.put("type", "arrow");
-        input.put("from", point(0, 0, null));
-        input.put("to", point(100, 50, null));
+        input.set("from", point(0, 0, null));
+        input.set("to", point(100, 50, null));
         assertEquals(0, ((Doodle.Arrow) json.fromClient(input, false).orElseThrow()).bends());
         for (double invalid : new double[]{-1, 3, 1.5}) {
             input.put("bends", invalid);
@@ -94,10 +95,10 @@ class DoodleJsonTest {
     void arrowEndsSurviveClientParsingRestylingAndRelayout() {
         for (ArrowEnd start : ArrowEnd.values()) for (ArrowEnd end : ArrowEnd.values()) {
             grid.setMargin(0);
-            JsonObject input = Json.createObject();
+            ObjectNode input = JsonNodeFactory.instance.objectNode();
             input.put("type", "arrow");
-            input.put("from", point(50, 25, 1));
-            input.put("to", point(150, 25, 2));
+            input.set("from", point(50, 25, 1));
+            input.set("to", point(150, 25, 2));
             input.put("startEnd", start.name());
             input.put("endEnd", end.name());
             Doodle.Arrow arrow = ((Doodle.Arrow) json.fromClient(input, true).orElseThrow())
@@ -105,11 +106,11 @@ class DoodleJsonTest {
             assertEquals(start, arrow.startEnd());
             assertEquals(end, arrow.endEnd());
             grid.setMargin(20);
-            JsonObject output = json.toJson(arrow);
-            assertEquals(start.name(), output.getString("startEnd"));
-            assertEquals(end.name(), output.getString("endEnd"));
-            assertEquals(2, output.getNumber("bends"));
-            assertEquals(170, output.getNumber("x2"));
+            ObjectNode output = json.toJson(arrow);
+            assertEquals(start.name(), output.get("startEnd").stringValue());
+            assertEquals(end.name(), output.get("endEnd").stringValue());
+            assertEquals(2, output.get("bends").doubleValue());
+            assertEquals(170, output.get("x2").doubleValue());
         }
     }
 
@@ -127,13 +128,13 @@ class DoodleJsonTest {
         assertThrows(NullPointerException.class, () -> original.withEnds(null, ArrowEnd.NONE));
         assertThrows(NullPointerException.class, () -> original.withEnds(ArrowEnd.NONE, null));
 
-        JsonObject input = Json.createObject();
+        ObjectNode input = JsonNodeFactory.instance.objectNode();
         input.put("type", "arrow");
-        input.put("from", point(0, 0, null));
-        input.put("to", point(100, 50, null));
+        input.set("from", point(0, 0, null));
+        input.set("to", point(100, 50, null));
         for (int variant = 0; variant < 3; variant++) {
             if (variant == 1) { input.put("startEnd", "unknown"); input.put("endEnd", "unknown"); }
-            if (variant == 2) { input.put("startEnd", 1); input.put("endEnd", Json.createNull()); }
+            if (variant == 2) { input.put("startEnd", 1); input.putNull("endEnd"); }
             Doodle.Arrow parsed = (Doodle.Arrow) json.fromClient(input, false).orElseThrow();
             assertEquals(ArrowEnd.NONE, parsed.startEnd());
             assertEquals(ArrowEnd.ARROW, parsed.endEnd());
@@ -144,7 +145,7 @@ class DoodleJsonTest {
     void unresolvableAnchorDropsTheDoodle() {
         Doodle d = Doodle.ellipse(Anchor.on(new GridCell(9, 9), 0.5, 0.5), 10, 10);
         assertNull(json.toJson(d));
-        assertEquals(0, json.toJson(List.of(d)).length());
+        assertEquals(0, json.toJson(List.of(d)).size());
     }
 
     @Test
@@ -158,21 +159,21 @@ class DoodleJsonTest {
                 Doodle.textHighlight(new GridCell(1, 0), List.of(new Rect(5, 5, 20, 10))),
                 Doodle.text(Anchor.at(3, 3), "hi"),
                 Doodle.note(Anchor.at(3, 3), 100, 60, "note"));
-        JsonArray arr = json.toJson(all);
-        assertEquals(8, arr.length());
-        JsonObject rect = arr.getObject(1);
-        assertEquals(0, rect.getNumber("x")); assertEquals(10, rect.getNumber("w"));
-        JsonObject th = arr.getObject(5);
-        assertEquals(105, th.getArray("rects").getObject(0).getNumber("x"), "relative to the item's corner");
-        assertEquals(0.35, th.getObject("style").getNumber("opacity"));
+        ArrayNode arr = json.toJson(all);
+        assertEquals(8, arr.size());
+        JsonNode rect = arr.get(1);
+        assertEquals(0, rect.get("x").doubleValue()); assertEquals(10, rect.get("w").doubleValue());
+        JsonNode th = arr.get(5);
+        assertEquals(105, th.get("rects").get(0).get("x").doubleValue(), "relative to the item's corner");
+        assertEquals(0.35, th.get("style").get("opacity").doubleValue());
     }
 
     @Test
     void clientPointsOnItemsBecomeItemAnchors() {
-        JsonObject o = Json.createObject();
+        ObjectNode o = JsonNodeFactory.instance.objectNode();
         o.put("type", "arrow");
-        o.put("from", point(50, 25, 1));
-        o.put("to", point(150, 25, 2));
+        o.set("from", point(50, 25, 1));
+        o.set("to", point(150, 25, 2));
         Doodle d = json.fromClient(o, true).orElseThrow();
         Doodle.Arrow a = assertInstanceOf(Doodle.Arrow.class, d);
         Anchor.OnItem from = assertInstanceOf(Anchor.OnItem.class, a.from());
@@ -188,25 +189,25 @@ class DoodleJsonTest {
 
     @Test
     void clientPointsOffItemsStayAbsoluteAndUnknownIdsAreIgnored() {
-        JsonObject o = Json.createObject();
+        ObjectNode o = JsonNodeFactory.instance.objectNode();
         o.put("type", "stroke");
-        JsonArray pts = Json.createArray();
-        pts.set(0, point(500, 500, null));
-        pts.set(1, point(510, 510, 99));
-        o.put("points", pts);
+        ArrayNode pts = JsonNodeFactory.instance.arrayNode();
+        pts.add(point(500, 500, null));
+        pts.add(point(510, 510, 99));
+        o.set("points", pts);
         Doodle.Stroke s = (Doodle.Stroke) json.fromClient(o, true).orElseThrow();
         assertTrue(s.points().stream().allMatch(a -> a instanceof Anchor.Absolute));
     }
 
     @Test
     void clientTextHighlightNeedsAKnownItem() {
-        JsonObject o = Json.createObject();
+        ObjectNode o = JsonNodeFactory.instance.objectNode();
         o.put("type", "textHighlight");
         o.put("itemId", 2);
-        JsonArray rects = Json.createArray();
-        JsonObject r = Json.createObject(); r.put("x", 1); r.put("y", 2); r.put("w", 3); r.put("h", 4);
-        rects.set(0, r);
-        o.put("rects", rects);
+        ArrayNode rects = JsonNodeFactory.instance.arrayNode();
+        ObjectNode r = JsonNodeFactory.instance.objectNode(); r.put("x", 1); r.put("y", 2); r.put("w", 3); r.put("h", 4);
+        rects.add(r);
+        o.set("rects", rects);
         Doodle.TextHighlight th = (Doodle.TextHighlight) json.fromClient(o, true).orElseThrow();
         assertEquals(new GridCell(1, 0), th.itemKey());
         o.put("itemId", 42);
@@ -217,24 +218,24 @@ class DoodleJsonTest {
     void renderModeFallsBackToLayerDefaultAndPerDoodleOverrideWins() {
         Doodle plain = Doodle.ellipse(Anchor.at(0, 0), 1, 1);
         Doodle sketchy = plain.withStyle(plain.style().withRender(RenderMode.SKETCHY));
-        assertEquals("PLAIN", json.toJson(plain).getObject("style").getString("render"));
+        assertEquals("PLAIN", json.toJson(plain).get("style").get("render").stringValue());
         json.setDefaultRender(RenderMode.SKETCHY);
-        assertEquals("SKETCHY", json.toJson(plain).getObject("style").getString("render"));
+        assertEquals("SKETCHY", json.toJson(plain).get("style").get("render").stringValue());
         json.setDefaultRender(RenderMode.PLAIN);
-        assertEquals("SKETCHY", json.toJson(sketchy).getObject("style").getString("render"));
-        JsonObject st = Json.createObject(); st.put("render", "SKETCHY");
+        assertEquals("SKETCHY", json.toJson(sketchy).get("style").get("render").stringValue());
+        ObjectNode st = JsonNodeFactory.instance.objectNode(); st.put("render", "SKETCHY");
         assertEquals(RenderMode.SKETCHY, DoodleJson.style(st).render());
     }
 
     @Test
     void unknownTypeIsIgnored() {
-        JsonObject o = Json.createObject();
+        ObjectNode o = JsonNodeFactory.instance.objectNode();
         o.put("type", "banana");
         assertTrue(json.fromClient(o, true).isEmpty());
     }
 
-    private static JsonObject point(double x, double y, Integer itemId) {
-        JsonObject p = Json.createObject();
+    private static ObjectNode point(double x, double y, Integer itemId) {
+        ObjectNode p = JsonNodeFactory.instance.objectNode();
         p.put("x", x); p.put("y", y);
         if (itemId != null) p.put("itemId", itemId);
         return p;

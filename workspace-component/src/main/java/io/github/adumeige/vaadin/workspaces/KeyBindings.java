@@ -30,7 +30,7 @@ public final class KeyBindings {
     public static Registration bind(Component scope, Collection<String> keys, Consumer<String> handler) {
         String keyList = keys.stream().map(k -> "'" + k + "'").collect(Collectors.joining(","));
         DomListenerRegistration reg = scope.getElement()
-                .addEventListener("keydown", e -> handler.accept(e.getEventData().getString("event.key")))
+                .addEventListener("keydown", e -> handler.accept(e.getEventData().get("event.key").stringValue()))
                 .addEventData("event.key")
                 .setFilter("[" + keyList + "].includes(event.key) && !" + INTERACTIVE_GUARD)
                 .preventDefault()

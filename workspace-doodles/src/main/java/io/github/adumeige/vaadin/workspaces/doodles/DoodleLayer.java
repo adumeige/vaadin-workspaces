@@ -7,12 +7,12 @@ import com.vaadin.flow.component.Tag;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.shared.Registration;
-import elemental.json.JsonObject;
 import io.github.adumeige.vaadin.workspaces.Placement;
 import io.github.adumeige.vaadin.workspaces.Point;
 import io.github.adumeige.vaadin.workspaces.Rect;
 import io.github.adumeige.vaadin.workspaces.Workspace;
 import io.github.adumeige.vaadin.workspaces.WorkspaceLayer;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,17 +56,17 @@ public class DoodleLayer<K> extends Component implements WorkspaceLayer<K> {
         getElement().setPropertyJson("drawStyle", DoodleJson.style(drawStyle));
 
         getElement().addEventListener("doodle-drawn", e -> {
-            JsonObject detail = e.getEventData().getObject("event.detail");
+            JsonNode detail = e.getEventData().get("event.detail");
             json.fromClient(detail, anchorToItems).map(this::applyTypeDefaults).ifPresent(d -> add(d, true));
         }).addEventData("event.detail");
-        getElement().addEventListener("doodle-erased", e -> remove(e.getEventData().getString("event.detail.id"), true))
+        getElement().addEventListener("doodle-erased", e -> remove(e.getEventData().get("event.detail.id").stringValue(), true))
                 .addEventData("event.detail.id");
         getElement().addEventListener("doodle-clicked", e -> {
-            Doodle d = doodles.get(e.getEventData().getString("event.detail.id"));
+            Doodle d = doodles.get(e.getEventData().get("event.detail.id").stringValue());
             if (d != null) fireEvent(new DoodleClickedEvent<>(this, d));
         }).addEventData("event.detail.id");
         getElement().addEventListener("doodle-tool-changed", e -> {
-            tool = DoodleTool.valueOf(e.getEventData().getString("event.detail.tool"));
+            tool = DoodleTool.valueOf(e.getEventData().get("event.detail.tool").stringValue());
             fireEvent(new ToolChangedEvent<>(this, tool, true));
         }).addEventData("event.detail.tool");
     }

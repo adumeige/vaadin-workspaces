@@ -12,10 +12,15 @@ pannable, zoomable viewport moves over them. One generic client element, many la
 
 ## Requirements
 
-- Java 17
-- Maven
-- Vaadin 24.10, Spring Boot 3.5
-- Karibu DSL 2.5.0 (the Java 17-compatible line; 2.6+ targets Java 21 / Vaadin 25)
+- Java 21 or newer and Maven
+- Vaadin 25.4.1 for all modules and Spring Boot 4.2.1 for the demo
+- Karibu DSL 2.6.0 and Kotlin 2.4.21 for the Kotlin modules
+- Node.js 26 for frontend builds (managed by Vaadin)
+
+When upgrading from Vaadin 24, recompile consumers for Java 21 or newer. If you use
+`DoodleJson` directly, use Jackson 3 types in place of Elemental JSON. The decoder accepts
+`tools.jackson.databind.JsonNode` and the encoder returns `ObjectNode` or `ArrayNode` from
+`tools.jackson.databind.node`. The client payload format is unchanged.
 
 ## Architecture
 
@@ -266,10 +271,14 @@ To use another port (for example, when 8080 is occupied):
 mvn -pl workspace-demo spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
 ```
 
-The demo uses [Vaadin-managed Node.js and npm](https://vaadin.com/docs/v24/flow/configuration/development-mode/node-js)
-for both Maven builds and development startup. This avoids incompatible global installations, such as
-npm 12 rejecting Vaadin 24's `--scripts-prepend-node-path` flag. The first frontend build may download
-the tools and npm dependencies.
+The demo uses Vaadin-managed Node.js and npm for both Maven builds and development startup.
+The first frontend build may download the tools and npm dependencies. The default `development`
+profile includes `vaadin-dev`, which is excluded from production builds.
+
+If an existing checkout reports missing `@vaadin` imports after upgrading from Vaadin 24,
+stop the demo and move aside the old generated files in `workspace-demo` before rebuilding.
+These include `node_modules/`, `package*.json`, `tsconfig.json`, `types.d.ts`, `vite*.ts`,
+`src/main/frontend/generated/` and `src/main/bundles/`.
 
 Build and run the production demo from the repository root:
 
@@ -334,7 +343,7 @@ must be available to Central. GitHub Packages, tags and Releases use the built-i
    then makes the GitHub Release public. The tag points at the versioned release commit;
    `main` retains its development snapshot version.
 
-Pushes and pull requests run verification only. Java 17 remains the minimum target.
+Pushes and pull requests run verification only. Java 21 is the minimum target.
 Java libraries include Javadoc; Kotlin DSL libraries include Dokka API documentation.
 
 ### Recovering an interrupted release
